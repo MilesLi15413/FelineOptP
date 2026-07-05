@@ -27,7 +27,6 @@ function saveCache(cache) {
     //stringify converts objects into string with no filtering and indent with 2 spaces
     //
 }
-const cache = loadCache(); 
 
 
 

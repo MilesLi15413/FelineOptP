@@ -9,24 +9,11 @@ const PORT = 3000;
 
 
 
-const CACHE_FILE = path.join(__dirname, 'cache.json'); //just stores the full path of the cache.json into a shorter variable
+const redis = require('redis');
+//imports redis packages and gives you access to its functions
 
-function loadCache() {//reads cache.json, converts it from string -> JSON -> returns JSON object
-    try {
-        return JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8'));
-        //utf8 = read as text not binary, read the file of cache_file as a string, 
-        //converts string into js object
-    } catch {
-        return {};
-    }
-}
-
-function saveCache(cache) {
-    //writeFileSync = writes data to a file on disk, arguments: 1) where to save it 2) what to save
-    fs.writeFileSync(CACHE_FILE, JSON.stringify(cache, null, 2));
-    //stringify converts objects into string with no filtering and indent with 2 spaces
-    //
-}
+const RedisClient = redis.createClient();
+//creates a redis client this is an object you use to talk to redis
 
 
 
@@ -61,7 +48,7 @@ const server = http.createServer((req, res) => { //creates the server, everytime
 if (req.method === 'POST' && req.url === '/api/chat') {
     let body = '';
     req.on('data', chunk => { body += chunk; }); //adds data chunks to chunk
-    req.on('end', () => {
+    req.on('end', async() => {
         const UserResponse = JSON.parse(body);
 
         //cache response
@@ -74,11 +61,13 @@ if (req.method === 'POST' && req.url === '/api/chat') {
     //"is taurine safe": "WHAT IT IS: Taurine is..."
      //       } looking up a key in an object 
      // cache[what is red40] (key)= WHAT IT IS: Red 40 is.. (value)
-        if(cache[cacheKey]){
-            res.writeHead(200, {'Content-Type': 'application/json'});
-            res.end(JSON.stringify({reply: cache[cacheKey]}));
-            return; 
-        }
+
+        const cached = await RedisClient.get(cacheKey); //if a value is found for a key, caches will contain the stored string, if not then cached = null
+    if(cached){
+        res.writeHead(200, {'Content-Type': 'application/json'});
+        res.end(JSON.stringify({reply: cached}));
+        return;
+}
 
 
 
@@ -145,12 +134,13 @@ const apiReq = https.request(options, (apiRes) => { //apiRes is the resposne obj
 
     
 
-    apiRes.on('end', () => {
+    apiRes.on('end', async() => {
         const json = JSON.parse(data);//data comes in as string we convert it to js object
         const reply = json.content[0].text;//get sthe actual text from claude response
         
-        cache[cacheKey] = reply; 
-         saveCache(cache);
+        await RedisClient.set(cacheKey, reply);
+        // .set = store a value with 2 arguments: 1)the key 2) the value
+
 
         res.writeHead(200, { 'Content-Type': 'application/json' }); 
         res.end(JSON.stringify({ reply: reply }));//send claude reply back to the frontend
@@ -166,6 +156,11 @@ apiReq.end();
 }
 });
 
-server.listen(PORT, () => { //starts the server on port 
-    console.log(`Server running at http://localhost:${PORT}`);
-});
+(async () => {
+    await RedisClient.connect();//opens the connection to Redis
+    console.log('Redis connected');
+    
+    server.listen(PORT, () => {
+        console.log(`Server running at http://localhost:${PORT}`);
+    });
+})();

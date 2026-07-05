@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FelineOpt</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+</head>
+<body>
+    <header>
+        <h1 class="title">FelineOpt</h1>
+        <h2 class="slogan">Capitalism is making your cat sick</h2>
+    </header>
+
+    <div class="LLM_Window">
+        <div class="messages">
+
+            <div id ="cattyping"> </div>
+
+        </div>
+        <div class="dialog_color">
+            <div class="dialog_box">
+                <input type="text" class="chat" placeholder="Ask about an ingredient..." />
+            </div>
+            <button class="send_btn" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+
+<script>
+async function sendMessage() {
+    const input = document.querySelector('.chat');
+    const message = input.value;
+
+    const messages = document.querySelector('.messages');
+
+    const userBubble = document.createElement('div');
+    userBubble.classList.add('user-bubble');
+    userBubble.textContent = message;
+    messages.appendChild(userBubble);
+
+    input.value = '';
+
+ const cattyping = document.createElement('div');
+cattyping.id = 'typingcat';
+messages.appendChild(cattyping);
+
+const typingAnimation = lottie.loadAnimation({
+    container: cattyping,
+    renderer: 'svg',
+    loop: true,
+    autoplay: true,
+    path: '/cattyping.json'
+});
+
+    const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: message })
+    });
+
+    const data = await response.json();
+
+    typingAnimation.destroy();
+    cattyping.remove(); 
+
+    const claudeBubble = document.createElement('div');
+    claudeBubble.classList.add('claude-bubble');
+claudeBubble.innerHTML = data.reply
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>')
+    .replace(
+        /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,
+        '<a href="$2" target="_blank">$1</a>'
+    );
+    messages.appendChild(claudeBubble);
+}
+
+const input = document.querySelector('.chat');
+input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') sendMessage();
+});
+</script>
+
+</body>
+</html>

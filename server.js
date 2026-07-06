@@ -45,6 +45,13 @@ const server = http.createServer((req, res) => { //creates the server, everytime
     res.end(file);
     return;
 }
+if(req.method === 'GET' && req.url === '/chat.js'){
+
+    const file = fs.readFileSync(path.join(__dirname, 'chat.js'));
+    res.writeHead(200, {'Content-Type': 'application/javascript'});
+    res.end(file);
+    return; 
+}
 
 if(req.method === 'GET' && req.url === '/recalls.js'){
 

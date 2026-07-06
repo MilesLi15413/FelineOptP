@@ -45,6 +45,108 @@ const server = http.createServer((req, res) => { //creates the server, everytime
     res.end(file);
     return;
 }
+
+if(req.method === 'GET' && req.url === '/recalls.js'){
+
+    const file = fs.readFileSync(path.join(__dirname, 'recalls.js'));
+    res.writeHead(200, {'Content-Type': 'application/javascript'});
+    res.end(file);
+    return; 
+}
+
+if (req.method === 'GET' && req.url.startsWith('/api/recalls')) {
+    const CAT_RE    = /\b(cat|cats|feline|kitten|kittens)\b/i;
+    const ANIMAL_RE = /\b(animal|veterinary|canine|feline|cat|cats|dog|dogs|kitten|puppy|puppies|pet food|equine|livestock)\b/i;
+    //two regex patterns used to detect if the recall product is animal/cat related
+
+    const parseCvmPage = (data) => { //takes raw HTML responses from FDA and extracts recall info
+        const items = [];            //parses the JSON wrapper 
+                                     //finds the HTML table inside it
+                                     //loops thru each table row and extracts date,brand,title,reason,company.
+        try {
+            const arr    = JSON.parse(data);
+            const insert = arr.find(a => a.command === 'insert');
+            const html   = insert?.data || '';
+            const trs    = html.match(/<tr[^>]*>([\s\S]*?)<\/tr>/g) || [];
+            for (const tr of trs.slice(1)) {
+                const tds = tr.match(/<td[^>]*>([\s\S]*?)<\/td>/g) || [];
+                if (tds.length < 4) continue;
+                const dateM   = tds[0].match(/datetime="([^"]+)"/);
+                const date    = dateM ? dateM[1].slice(0, 10) : '';
+                const brand   = tds[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                const title   = tds[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                const reason  = tds[3].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                const company = tds[4] ? tds[4].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : brand;
+                const catSpecific = CAT_RE.test(`${brand} ${title} ${reason} ${company}`);
+                items.push({ brand, title, reason, company, date, catSpecific });
+            }
+        } catch {}
+        return items;
+    };
+
+    (async () => {
+        const allRecalls = [];
+        const seen = new Set();
+
+        const addRecalls = (items) => {//checks before adding a recall if it has alrdy been seen.
+            for (const r of items) {
+                const titleKey = (r.title + '|' + r.date).toLowerCase().replace(/\s+/g, '');
+                if (seen.has(titleKey)) continue;
+                seen.add(titleKey);
+                allRecalls.push(r);
+            }
+        };
+
+        await new Promise((resolve) => {//makes a HTTPS POST to request from FDA
+            const body = [
+                'view_name=recall_solr_index',
+                'view_display_id=cvm_recall_datatable_block_1',
+                'view_path=/animal-veterinary/safety-health/recalls-withdrawals',
+                'view_base_path=animal-veterinary/safety-health/recalls-withdrawals',
+                'view_dom_id=felineopt',
+                'pager_element=0',
+                'draw=1',
+                'start=0',
+                'length=20',
+            ].join('&');
+
+            const opts = {
+                hostname: 'www.fda.gov',
+                path: '/views/ajax',
+                method: 'POST',
+                headers: {
+                    'User-Agent': 'FelineOpt/1.0',
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'Content-Length': Buffer.byteLength(body),
+                },
+            };
+
+            const r = https.request(opts, (apiRes) => {
+                let data = '';
+                apiRes.on('data', c => { data += c; });
+                apiRes.on('end', () => {
+                    addRecalls(parseCvmPage(data));
+                    resolve();
+                });
+            });
+            r.on('error', () => resolve([]));
+            r.setTimeout(12000, () => { r.destroy(); resolve([]); });
+            r.write(body);
+            r.end();
+        });
+
+        allRecalls.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ recalls: allRecalls }));
+    })();
+
+    return;
+}
+
+
+
 if (req.method === 'POST' && req.url === '/api/chat') {
     let body = '';
     req.on('data', chunk => { body += chunk; }); //adds data chunks to chunk
@@ -68,9 +170,6 @@ if (req.method === 'POST' && req.url === '/api/chat') {
         res.end(JSON.stringify({reply: cached}));
         return;
 }
-
-
-
 
         const LLMresponse = JSON.stringify({ //this is the data sending to anthropic, we build JS objects -> strings 
             model: 'claude-sonnet-4-6',

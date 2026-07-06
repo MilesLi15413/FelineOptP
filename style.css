@@ -17,8 +17,8 @@ body {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;  
-    width: 500px;
-    min-height: 500px; 
+    width: 700px;
+    min-height: 700px; 
     border: 2px solid black; 
     border-radius: 20px;
     overflow: hidden;
@@ -74,6 +74,8 @@ body {
 .messages {
     display: flex;
     flex-direction: column;
+    overflow-y: auto;
+    height: 500px;
 }
 
 
@@ -103,4 +105,30 @@ body {
     padding: 10px 14px;
     max-width: 70%;
     margin-bottom: 8px;
+}
+
+.recall_btn{
+
+    width: 100px;
+    height: 40px;
+    margin-bottom: 10px
+}
+
+.recall-card {
+    background: white;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border: 1.5px solid #d4d28a;
+}
+
+.main {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    align-items: flex-start;
+}
+#recalls_window {
+    overflow-y: auto;
+    height: 700px;
 }

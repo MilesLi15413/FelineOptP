@@ -11,8 +11,12 @@
     <header>
         <h1 class="title">FelineOpt</h1>
         <h2 class="slogan">Capitalism is making your cat sick</h2>
+            <button onclick="recallFetch()"> Recalls </button>
+
     </header>
 
+
+<div class ="main">
     <div class="LLM_Window">
         <div class="messages">
 
@@ -25,7 +29,16 @@
             </div>
             <button class="send_btn" onclick="sendMessage()">➤</button>
         </div>
+   </div>
+
+    <div id="recalls_window" style="display:none" class="LLM_Window">
+        <div id="recalls_list"></div>
     </div>
+
+</div>
+
+
+
 
 <script>
 async function sendMessage() {
@@ -81,6 +94,10 @@ input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') sendMessage();
 });
 </script>
+
+
+<script src="/recalls.js"></script>
+
 
 </body>
 </html>

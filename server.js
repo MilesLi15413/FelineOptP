@@ -66,30 +66,31 @@ if (req.method === 'GET' && req.url.startsWith('/api/recalls')) {
     const ANIMAL_RE = /\b(animal|veterinary|canine|feline|cat|cats|dog|dogs|kitten|puppy|puppies|pet food|equine|livestock)\b/i;
     //two regex patterns used to detect if the recall product is animal/cat related
 
-    const parseCvmPage = (data) => { //takes raw HTML responses from FDA and extracts recall info
-        const items = [];            //parses the JSON wrapper 
-                                     //finds the HTML table inside it
-                                     //loops thru each table row and extracts date,brand,title,reason,company.
-        try {
-            const arr    = JSON.parse(data);
-            const insert = arr.find(a => a.command === 'insert');
-            const html   = insert?.data || '';
-            const trs    = html.match(/<tr[^>]*>([\s\S]*?)<\/tr>/g) || [];
-            for (const tr of trs.slice(1)) {
-                const tds = tr.match(/<td[^>]*>([\s\S]*?)<\/td>/g) || [];
-                if (tds.length < 4) continue;
-                const dateM   = tds[0].match(/datetime="([^"]+)"/);
-                const date    = dateM ? dateM[1].slice(0, 10) : '';
-                const brand   = tds[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-                const title   = tds[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-                const reason  = tds[3].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-                const company = tds[4] ? tds[4].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : brand;
-                const catSpecific = CAT_RE.test(`${brand} ${title} ${reason} ${company}`);
-                items.push({ brand, title, reason, company, date, catSpecific });
-            }
-        } catch {}
-        return items;
-    };
+   const parseCvmPage = (data) => {
+    const items = [];
+    try {
+        const arr = JSON.parse(data);
+        const insert = arr.find(a => a.command === 'insert');
+        const html = insert?.data || '';
+        const trs = html.match(/<tr[^>]*>([\s\S]*?)<\/tr>/g) || [];
+        for (const tr of trs.slice(1)) {
+            const tds = tr.match(/<td[^>]*>([\s\S]*?)<\/td>/g) || [];
+            if (tds.length < 4) continue;
+            const dateM   = tds[0].match(/datetime="([^"]+)"/);
+            const date    = dateM ? dateM[1].slice(0, 10) : '';
+            const linkM   = tds[1].match(/href="([^"]+)"/);
+            const fdaPath = linkM ? linkM[1] : '';
+            const brand   = tds[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+            const title   = tds[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+            const reason  = tds[3].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+            const company = tds[4] ? tds[4].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : brand;
+            const catSpecific = CAT_RE.test(`${brand} ${title} ${reason} ${company}`);
+            items.push({ brand, title, reason, company, reasonType: reason,
+                classification: '', date, fdaPath, terms: 'Animal & Veterinary', catSpecific });
+        }
+    } catch {}
+    return items;
+};
 
     (async () => {
         const allRecalls = [];

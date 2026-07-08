@@ -33,6 +33,7 @@
 
     <div id="recalls_window" style="display:none" class="LLM_Window">
         <div id="recalls_list"></div>
+        
     </div>
 
 </div>
@@ -47,6 +48,9 @@
 
 <script src="/recalls.js"></script>
 
+<div id="image_modal_container" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); align-items:center; justify-content:center; z-index:1000;" onclick="closeModal()">
+    <img id="modal_img" src="" style="max-width:90%; max-height:90%; border-radius:8px;" />
+</div>
 
 </body>
 </html>

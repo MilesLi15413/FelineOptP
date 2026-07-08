@@ -161,3 +161,20 @@ body {
     background-color: #7aaec8;
     transform: translateY(-1px);
 }
+
+.recall-expand-btn {
+    background-color: #f6eddd;
+    border: 1.5px solid #d4d28a;
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: #3a3820;
+}
+
+.recall-expand-btn:hover {
+    background-color: #b9cedd;
+    border-color: #7aaec8;
+}

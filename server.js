@@ -152,6 +152,47 @@ if (req.method === 'GET' && req.url.startsWith('/api/recalls')) {
 
     return;
 }
+if (req.method === 'GET' && req.url.startsWith('/api/recall-image')) {
+    const qs = new URL(`http://x${req.url}`).searchParams;
+    const fdaPath = qs.get('path') || '';
+    if (!fdaPath.startsWith('/safety/')) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ images: [] }));
+        return;
+    }
+    const imgReq = https.request({
+        hostname: 'www.fda.gov',
+        path: fdaPath,
+        method: 'GET',
+        headers: {
+            'User-Agent': 'Mozilla/5.0',
+            'Accept': 'text/html',
+        },
+    }, (imgRes) => { //imgRes is the paramter for the FDA server response 
+        let html = '';
+        imgRes.on('data', chunk => { html += chunk; });
+        imgRes.on('end', () => {
+            const images = [];
+            const re = /<img[^>]+src="([^"]+)"[^>]*>/gi; //variable to use to scan the HTML string and finds every <img> tag
+            let m;
+            while ((m = re.exec(html)) !== null) { //loops thru every <img> and filters it down to just recall photos 
+                const src = m[1];
+                if (/\/(files|media)\//i.test(src) && !/icon|logo|seal|banner|sprite/i.test(src)) { //filters down to just the img
+                    const full = src.startsWith('http') ? src : `https://www.fda.gov${src}`; //temp var that contains the usable image url
+                    if (!images.includes(full)) images.push(full); //images is array that contains all the images
+                }
+            }
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ images: images.slice(0, 4) }));//returns a new array to grab the first 4 item
+        });
+    });
+    imgReq.on('error', () => { //imgReq = the request server.js send to fda. this block only runs if the request had an error
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ images: [] }));
+    });
+    imgReq.end();
+    return;
+}
 
 
 

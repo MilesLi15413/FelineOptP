@@ -59,6 +59,14 @@ if(req.method === 'GET' && req.url === '/chat.js'){
     return; 
 }
 
+if(req.method === 'GET' && req.url === '/artist.js'){
+
+    const file = fs.readFileSync(path.join(__dirname, 'artist.js'));
+    res.writeHead(200, {'Content-Type': 'application/javascript'});
+    res.end(file);
+    return; 
+}
+
 if(req.method === 'GET' && req.url === '/recalls.js'){
 
     const file = fs.readFileSync(path.join(__dirname, 'recalls.js'));

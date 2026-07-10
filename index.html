@@ -13,6 +13,10 @@
         <h2 class="slogan">Capitalism is making your cat sick</h2>
             <button onclick="recallFetch()"> Recalls </button>
     </header>
+   <div class="artist-credit-wrapper"> 
+    <button onclick="artistCredit()"> Artist Credit </button>
+    <div class="artist_window" style="display:none"></div>
+</div>
 
 
 <div class ="main">
@@ -38,7 +42,7 @@
 
         <script>
             
-            const rocketAnimation = lottie.loadAnimation({
+            const chatRocketAnimation = lottie.loadAnimation({
  container: document.getElementById('catrocket'),   
  renderer: 'svg',
     loop: true,
@@ -54,9 +58,9 @@
 
 
 <script src="/chat.js">
-
 </script>
 
+<script src="/artist.js"></script>
 
 <script src="/recalls.js"></script>
 

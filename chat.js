@@ -45,6 +45,7 @@ claudeBubble.innerHTML = data.reply
         '<a href="$2" target="_blank">$1</a>'
     );
     messages.appendChild(claudeBubble);
+    
 const catRocketDisplay = messages.querySelectorAll('.claude-bubble, .user-bubble').length;
     const catRocket = document.getElementById('catrocket');
     catRocket.style.display = catRocketDisplay === 0 ? 'block' : 'none';

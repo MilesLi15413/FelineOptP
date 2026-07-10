@@ -37,6 +37,12 @@ const server = http.createServer((req, res) => { //creates the server, everytime
     res.end(file);
     return;
 }
+if (req.method === 'GET' && req.url === '/catrocket.json') {
+    const file = fs.readFileSync(path.join(__dirname, 'catrocket.json'));
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(file);
+    return;
+}
 
 
     if (req.method === 'GET' && req.url === '/style.css') {

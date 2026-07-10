@@ -13,6 +13,8 @@ body {
 
 
 .LLM_Window{
+        position: relative;   /* add this */
+
     background-color:#f6eddd;
     display: flex;
     flex-direction: column;
@@ -105,6 +107,17 @@ body {
     padding: 10px 14px;
     max-width: 70%;
     margin-bottom: 8px;
+}
+
+#catrocket {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 18px;
+    padding: 10px 14px;
+    width: 400px;
+    height: 400px;
 }
 
 .recall_btn{

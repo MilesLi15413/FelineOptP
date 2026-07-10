@@ -12,23 +12,23 @@
         <h1 class="title">FelineOpt</h1>
         <h2 class="slogan">Capitalism is making your cat sick</h2>
             <button onclick="recallFetch()"> Recalls </button>
-
     </header>
 
 
 <div class ="main">
+
     <div class="LLM_Window">
         <div class="messages">
-
             <div id ="cattyping"> </div>
-
         </div>
+            <div id="catrocket" > </div> 
+
         <div class="dialog_color">
             <div class="dialog_box">
                 <input type="text" class="chat" placeholder="Ask about an ingredient..." />
             </div>
-            <button class="send_btn" onclick="sendMessage()">➤</button>
-        </div>
+              <button class="send_btn" onclick="sendMessage()">➤</button>
+            </div>
    </div>
 
     <div id="recalls_window" style="display:none" class="LLM_Window">
@@ -36,6 +36,18 @@
         
     </div>
 
+        <script>
+            
+            const rocketAnimation = lottie.loadAnimation({
+ container: document.getElementById('catrocket'),   
+ renderer: 'svg',
+    loop: true,
+    autoplay: true,
+    path: '/catrocket.json'
+});
+
+
+            </script>
 </div>
 
 

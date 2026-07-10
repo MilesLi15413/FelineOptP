@@ -9,6 +9,7 @@ async function sendMessage() {
     userBubble.textContent = message;
     messages.appendChild(userBubble);
 
+
     input.value = '';
 
  const cattyping = document.createElement('div');
@@ -44,7 +45,12 @@ claudeBubble.innerHTML = data.reply
         '<a href="$2" target="_blank">$1</a>'
     );
     messages.appendChild(claudeBubble);
+const catRocketDisplay = messages.querySelectorAll('.claude-bubble, .user-bubble').length;
+    const catRocket = document.getElementById('catrocket');
+    catRocket.style.display = catRocketDisplay === 0 ? 'block' : 'none';
 }
+
+
 
 const input = document.querySelector('.chat');
 input.addEventListener('keydown', (e) => {

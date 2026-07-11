@@ -13,6 +13,22 @@
         <h2 class="slogan">Capitalism is making your cat sick</h2>
             <button onclick="recallFetch()"> Recalls </button>
     </header>
+
+<div class="barcode-wrapper"> 
+    <button onclick="barcode_btn()"> Barcode Scanner </button>
+    <div class="barcode_window" style="display:none">
+            <video id="scanner-video" style="width:150px; height:150px;" autoplay muted playsinline></video> 
+            <!-- autoplay = browser plays the video without needing to hit a btn. muted = blocks autoplay of audio. playinline = an IOS forced fullscreen -->
+            <button id="scan-btn" class="camera-icon-btn" aria-label="Scan barcode">
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+    <path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+  </svg>
+</button>
+            <input type="text" class="scantext" style="display:none" placeholder="Ask about an ingredient..." />
+    </div>    
+</div>
+
+
    <div class="artist-credit-wrapper"> 
     <button onclick="artistCredit()"> Artist Credit </button>
     <div class="artist_window" style="display:none"></div>
@@ -29,7 +45,7 @@
 
         <div class="dialog_color">
             <div class="dialog_box">
-                <input type="text" class="chat" placeholder="Ask about an ingredient..." />
+                <input type="text" class="chat" placeholder="enter ..." />
             </div>
               <button class="send_btn" onclick="sendMessage()">➤</button>
             </div>
@@ -56,9 +72,9 @@
 
 
 
+<script src="/barcode.js"></script>
 
-<script src="/chat.js">
-</script>
+<script src="/chat.js"> </script>
 
 <script src="/artist.js"></script>
 

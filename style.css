@@ -13,7 +13,7 @@ body {
 
 
 .LLM_Window{
-        position: relative;   /* add this */
+        position: relative;   
 
     background-color:#f6eddd;
     display: flex;
@@ -214,4 +214,52 @@ body {
     position: absolute;
     top: 10px;
     right: 10px;
+}
+
+.barcode-wrapper{
+ position: absolute;
+    top: 10px;
+    left: 10px;
+}
+.barcode_window {
+    display: none;
+    background-color: #f6eddd;
+    border: 2px solid black;
+    border-radius: 20px;
+    width: 300px;
+    min-height: 200px;
+    margin-top: 8px;
+    padding: 14px;
+}
+
+.scan{
+    background-color:#f6eddd;
+    display: flex; 
+    align-items: center; 
+    justify-content: flex-start; 
+        min-height: 50px;
+        width: 70%;
+            border-radius: 20px;
+            flex: 1; 
+}
+.camera-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background-color: #2563eb;
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.camera-icon-btn:hover {
+  background-color: #1d4ed8;
+}
+
+.camera-icon-btn:active {
+  transform: scale(0.95);
 }

@@ -15,10 +15,6 @@ const redis = require('redis');
 const RedisClient = redis.createClient();
 //creates a redis client this is an object you use to talk to redis
 
-
-
-
-
 const server = http.createServer((req, res) => { //creates the server, everytime someone visits, this function runs
 //rep = incomgin request (browser is asking for), res = the response serve sends back
 
@@ -54,6 +50,13 @@ if (req.method === 'GET' && req.url === '/catrocket.json') {
 if(req.method === 'GET' && req.url === '/chat.js'){
 
     const file = fs.readFileSync(path.join(__dirname, 'chat.js'));
+    res.writeHead(200, {'Content-Type': 'application/javascript'});
+    res.end(file);
+    return; 
+}
+if(req.method === 'GET' && req.url === '/barcode.js'){
+
+    const file = fs.readFileSync(path.join(__dirname, 'barcode.js'));
     res.writeHead(200, {'Content-Type': 'application/javascript'});
     res.end(file);
     return; 
@@ -207,8 +210,6 @@ if (req.method === 'GET' && req.url.startsWith('/api/recall-image')) {
     imgReq.end();
     return;
 }
-
-
 
 if (req.method === 'POST' && req.url === '/api/chat') {
     let body = '';

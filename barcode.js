@@ -96,7 +96,6 @@ function stopBarcodeScan() {
 
 function onBarcodeConfirmed(barcodeValue) {
     console.log('Confirmed barcode:', barcodeValue);
-    // this is where you'll pick up — Open Pet Food Facts lookup goes here
 }
 
 document.getElementById('scan-btn').addEventListener('click', startBarcodeScan);

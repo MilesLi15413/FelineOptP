@@ -16,6 +16,10 @@ async function sendMessage() {
 cattyping.id = 'typingcat';
 messages.appendChild(cattyping);
 
+const catRocketDisplay = messages.querySelectorAll('.claude-bubble, .user-bubble').length;
+    const catRocket = document.getElementById('catrocket');
+    catRocket.style.display = catRocketDisplay > 0 ? 'none' : 'block';
+
 const typingAnimation = lottie.loadAnimation({
     container: cattyping,
     renderer: 'svg',
@@ -46,11 +50,8 @@ claudeBubble.innerHTML = data.reply
     );
     messages.appendChild(claudeBubble);
     
-const catRocketDisplay = messages.querySelectorAll('.claude-bubble, .user-bubble').length;
-    const catRocket = document.getElementById('catrocket');
-    catRocket.style.display = catRocketDisplay === 0 ? 'block' : 'none';
-}
 
+}
 
 
 const input = document.querySelector('.chat');

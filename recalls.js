@@ -44,7 +44,8 @@ list.appendChild(card);
     
 }
 function toggleImages(btn, fdaPath) { // btn = the button element clicked, fdapath = fda recall path for specific item
-    const imagesDiv = btn.nextElementSibling;
+    const card = btn.closest('.recall-card');
+const imagesDiv = card.querySelector('.recall-images');
     if (imagesDiv.style.display === 'none') {
         btn.textContent = '▲ Hide Images';
         imagesDiv.style.display = 'flex';
